@@ -1,0 +1,48 @@
+E44 回收站生命周期与运维清理 · 最终验收
+日期：2026-12-05
+项目：/home/user/Doubao/chats/38443900363289858/yunshu
+
+一、自动化
+- node tests/e44-trash-lifecycle.js
+  结果：E44 回收站 22/22 通过
+  覆盖：trashedAt 写入/保留/还原清空/客户端伪造丢弃；未到期预览为 0；
+        目录树 + 独立文件聚合；预览不泄露名称与内部 ID；成员 403；
+        缺少 confirm 400；手动清理目录、子文件和独立文件；旧数据 modified 回退；
+        保留天数 0 关闭且不删除；重启启动 sweep 自动清理。
+- node tests/e43-share-access-drop-admin.js：24/24 通过
+- node tests/e42-space-integrity-quota.js：21/21 通过
+- node tests/e41-personal-spaces-config.js：28/28 通过
+- node tests/e40-email-otp-config.js：22/22 通过
+- node tests/e39-public-mode.js：24/24 通过
+- node --check server.js：通过
+- node --check tests/e44-trash-lifecycle.js：通过
+
+二、浏览器验收
+- 后台「存储与回收站」1440px：保留天数、保存策略、到期清理、预览与立即清理按钮均可见。
+- 后台「存储与回收站」390px：输入框与按钮不溢出；预览/立即清理在触控宽度内可见。
+- 真实操作：预览返回「2 个根目录/文件，共 4 项、3 个文件、3.5 KB」；
+  确认后返回「已清理 2 个根目录/文件，共 4 项、3 个文件、3.5 KB」。
+- 截图：
+  design_review/e44-admin-trash-desktop.png
+  design_review/e44-admin-trash-preview-desktop.png
+  design_review/e44-admin-trash-preview-mobile.png
+  design_review/e44-admin-trash-done-desktop.png
+
+三、线上 E44 验收
+- 升级前线上 data/db.json：trashed 条目 0；启动 sweep 未删除正常文件。
+- 已重启线上：账户版 8088（PID 25598）、公共投递版 8089（PID 25599），/health 均 ok。
+- 管理员登录 8088：GET /admin/trash/preview 返回 {"retentionDays":30,"enabled":true,"roots":0,"items":0,"files":0,"bytes":0}。
+- 公共版 8089：GET /admin/trash/preview 返回 403；账户版未登录返回 401。
+- 线上数据库 SHA-256：31c9773d8e3abd62e048e6abff4a3e0a7a1604c465dcd2a9d1c4f1b4fa9a19ac，升级前后一致。
+- E44 修改文件：server.js、index.html、tests/e44-trash-lifecycle.js、docs/releases/E44...、docs/validation/E44...、CHANGELOG.md、README-双版本.md。
+
+四、边界
+- 每小时定时器未真实等待 1 小时；启动自动清理与手动清理均调用同一 sweep()。
+- 未做物理磁盘擦除、对象存储生命周期策略、跨主机共享 TMP 清理协调。
+- 管理员仍拥有服务器文件系统权限。
+
+五、一键部署脚本
+- 包根目录新增 一键部署.sh：生成/复用管理员令牌、写两份 config、启动双版本、健康检查、打印登录信息。
+- 实测：--account-port 24628 --public-port 24629 启动成功；status 显示运行中；restart 保留自定义端口；stop 后端口停止。
+- 生成的 运行信息.txt 权限 0600，令牌可重复使用；成员/公开数据目录分开。
+- systemd 模式需 root + systemd；当前测试环境为普通用户，未安装系统级 unit。
