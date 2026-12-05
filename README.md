@@ -1,3 +1,5 @@
+![云枢网盘 · 双版本私有云盘](https://aka.doubaocdn.com/s/djuE3w5L8E)
+
 # 云枢网盘 · Yunshu Drive
 
 一个开箱即用的双版本私有云盘：同一套 Node.js 后端和单页前端，拆成「账户空间版」与「公共投递版」。
@@ -9,7 +11,30 @@
 
 当前版本：**v1.0.0**（基于 E44）。
 
+## 功能
+
+- **账户空间**：管理员 / 成员独立空间，成员只看到自己的文件；配额、文件数、版本历史分别计算。
+- **回收站**：首次删除写入独立 `trashedAt`，还原即清空；后台可预览可清理数量与字节数，确认后立即清理。
+- **分享与投递**：文件分享、投递链接、访问上限、提取码、后台分享总览与强制下线。
+- **传输**：上传暂停 / 继续 / 取消、刷新恢复、服务端确认速率、断点续传与 Range 下载。
+- **WebDAV**：账户版可挂载为本地磁盘，或给 rclone 同步；公共版不开放。
+- **后台**：成员、配额、回收站、审计、邮件验证码、Turnstile、安全会话集中管理。
+
+## 双版本
+
+| 能力 | 账户空间版 | 公共投递版 |
+|---|---|---|
+| 登录 | 必须登录 | 匿名，无需账号 |
+| 空间 | 管理员 / 成员独立空间 | 单一公共空间 |
+| 后台 / 导出 / WebDAV | 支持 | 不开放 |
+| 默认端口 | 8088 | 8089 |
+| 默认数据目录 | `./data` | `./data-public` |
+
+两个版本必须使用不同的 `dataDir`。
+
 ## 一键启动
+
+从 GitHub Release 下载资产 `yunshu-drive-v1.0.0.zip`，解压后运行：
 
 ```bash
 unzip yunshu-drive-v1.0.0.zip
@@ -45,23 +70,15 @@ bash 一键部署.sh stop
 bash 一键部署.sh token
 ```
 
-## 目录
+## 不同设备端
 
-```text
-云枢网盘-双版本/
-├── 一键部署.sh
-├── 账户空间版/          # 账户版 server.js / index.html / config.json
-├── 公共投递版/          # 公共版 server.js / index.html / config.json
-├── tools/
-│   └── e42-data-guard.js
-├── docs/
-│   ├── releases/
-│   └── validation/
-├── CHANGELOG.md
-└── 运行信息.txt          # 首次启动后生成，含管理员令牌
-```
+- **Windows**：Git Bash 一键部署；或 PowerShell 手动 `node server.js`。
+- **macOS**：Homebrew 安装 Node 22，运行 `bash 一键部署.sh`。
+- **Linux**：Node ≥ 18，一键部署；root + systemd 可开机自启。
+- **NAS / Docker**：Node 22 镜像分别挂载账户版 / 公共版目录。
+- **手机 / 平板**：浏览器访问，或添加到主屏幕；账户版可用 WebDAV 客户端。
 
-两个版本必须使用不同的 `dataDir`；包内已分别设置为 `./data` 和 `./data-public`。
+完整步骤、防火墙、WebDAV 地址和常见问题见 **[设备端配置教程](docs/设备端配置教程.md)**。
 
 ## 已验证
 
@@ -82,6 +99,8 @@ bash 一键部署.sh token
 
 ## 文档
 
+- [功能介绍](docs/功能介绍.md)
+- [不同设备端配置教程](docs/设备端配置教程.md)
 - [E44 回收站生命周期](docs/releases/E44回收站生命周期与运维清理.md)
 - [E43 分享访问上限与传输恢复](docs/releases/E43分享访问上限与传输恢复.md)
 - [v1.0.0 发布说明](docs/RELEASE_v1.0.0.md)
