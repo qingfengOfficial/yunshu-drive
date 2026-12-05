@@ -1,0 +1,27 @@
+name: Release Yunshu Drive v1.0.0
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-v1.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        run: |
+          curl -L --fail --retry 3 -o yunshu-drive-v1.0.0.zip "https://aka.doubaocdn.com/s/SAKhzz506m"
+          sha256sum yunshu-drive-v1.0.0.zip
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 yunshu-drive-v1.0.0.zip \
+            --title "云枢网盘 v1.0.0" \
+            --notes-file docs/RELEASE_v1.0.0.md \
+            --latest
