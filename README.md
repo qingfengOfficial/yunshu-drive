@@ -1,4 +1,4 @@
-![云枢网盘 · 双版本私有云盘](https://aka.doubaocdn.com/s/z88x7GUlul)
+![云枢网盘 · 双版本私有云盘](docs/assets/yunshu-promo.png)
 
 # 云枢网盘 · Yunshu Drive
 
