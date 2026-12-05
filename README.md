@@ -9,7 +9,7 @@
 - **零依赖**：只需要 Node.js ≥ 18，不需要数据库和 Redis。
 - **一键部署**：生成管理员令牌、写配置、启动双版本、健康检查、打印登录信息。
 
-当前版本：**v1.0.0**（基于 E44）。
+当前版本：**v1.0.1**（基于 E44，补手机端脚本与文档）。
 
 ## 功能
 
@@ -34,10 +34,10 @@
 
 ## 一键启动
 
-从 GitHub Release 下载资产 `yunshu-drive-v1.0.0.zip`，解压后运行：
+从 GitHub Release 下载资产 `yunshu-drive-v1.0.1.zip`，解压后运行：
 
 ```bash
-unzip yunshu-drive-v1.0.0.zip
+unzip yunshu-drive-v1.0.1.zip
 cd 云枢网盘-双版本
 bash 一键部署.sh
 ```
@@ -76,9 +76,11 @@ bash 一键部署.sh token
 - **macOS**：Homebrew 安装 Node 22，运行 `bash 一键部署.sh`。
 - **Linux**：Node ≥ 18，一键部署；root + systemd 可开机自启。
 - **NAS / Docker**：Node 22 镜像分别挂载账户版 / 公共版目录。
-- **手机 / 平板**：浏览器访问，或添加到主屏幕；账户版可用 WebDAV 客户端。
+- **Android**：Termux 可实验性作为服务端；运行 `bash 一键部署-手机.sh`，需要 Node ≥ 18，手机休眠可能中断服务。
+- **iPhone / iPad**：不能运行 Node 服务端，只能作为浏览器 / WebDAV 客户端。
+- **手机 / 平板客户端**：浏览器访问，或添加到主屏幕；账户版可用 WebDAV 客户端。
 
-完整步骤、防火墙、WebDAV 地址和常见问题见 **[设备端配置教程](docs/设备端配置教程.md)**。
+> 手机不是“下载一个 App 就能部署”的平台。Android 需 Termux；iOS 只能访问已有服务端。完整步骤见 **[设备端配置教程](docs/设备端配置教程.md)**。
 
 ## 已验证
 
@@ -89,6 +91,7 @@ bash 一键部署.sh token
 - E40 邮件验证码与配置：**22/22**
 - E39 公共版与账户版隔离：**24/24**
 - 一键部署已从最终压缩包解压实测：启动、管理员登录、状态、重启、停止均通过。
+- `一键部署-手机.sh` 已在 Linux 上模拟验证：启动、登录、`status`、`restart`、`stop`、端口复用均通过；Android Termux 仍需按教程在真机验证。
 
 ## 边界
 
@@ -103,4 +106,4 @@ bash 一键部署.sh token
 - [不同设备端配置教程](docs/设备端配置教程.md)
 - [E44 回收站生命周期](docs/releases/E44回收站生命周期与运维清理.md)
 - [E43 分享访问上限与传输恢复](docs/releases/E43分享访问上限与传输恢复.md)
-- [v1.0.0 发布说明](docs/RELEASE_v1.0.0.md)
+- [v1.0.1 发布说明](docs/RELEASE_v1.0.1.md)
