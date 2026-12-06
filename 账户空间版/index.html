@@ -2130,109 +2130,6 @@ button,[role="button"],.row,.tile{ touch-action:manipulation; }
 .sync-dot[data-s="ok"]{ background:var(--pine); }
 .sync-dot[data-s="busy"]{ background:var(--gold); }
 .sync-dot[data-s="err"]{ background:var(--seal); }
-/* ============================================================
-   设计加强 · 档案馆刊头
-   — 只作用于桌面端，保留移动端现有紧凑布局
-   — 强化页面标题 / 统计 / 搜索的层级，不改变业务结构
-   ============================================================ */
-@media (min-width:761px){
-  .topbar{
-    position:relative;
-    align-items:center;
-    gap:clamp(.6rem, .9vw, 1rem);
-    padding:1.62rem var(--sp-6) 1.02rem;
-    background:
-      radial-gradient(70% 160% at 8% -70%, color-mix(in oklch, var(--gold) 10%, transparent), transparent 68%),
-      linear-gradient(180deg, color-mix(in oklch, var(--paper) 92%, var(--paper-2)), var(--paper));
-    box-shadow:0 1px 0 var(--rule), 0 12px 28px -30px oklch(22% .02 256 / .35);
-  }
-  .topbar::before{ display:none; }
-  .crumbs{
-    position:relative;
-    align-items:baseline; min-width:0; flex:0 1 auto;
-  }
-  .crumbs::before{
-    content:"档案索引 · ARCHIVE INDEX";
-    position:absolute; left:.9rem; top:-1.02rem;
-    color:var(--ink-3); font-size:.56rem; font-weight:600;
-    letter-spacing:.24em; white-space:nowrap;
-  }
-  .crumbs .root,
-  .crumbs .current:only-child{
-    position:relative;
-    padding-left:.9rem;
-    font-size:clamp(1.62rem, 1.2rem + .82vw, 2.08rem);
-    line-height:1.04; letter-spacing:-.032em;
-  }
-  .crumbs .root::before,
-  .crumbs .current:only-child::before{
-    content:""; position:absolute; left:0; top:.14em; bottom:.14em;
-    width:3px; border-radius:2px; background:var(--seal);
-  }
-  .crumbs button:not(.root){ font-size:var(--fs-sm); }
-  .crumbs .sep{ font-size:var(--fs-xs); }
-  .crumb-stat{
-    display:inline-flex; align-items:center; gap:.375rem;
-    flex:none; margin-left:.1rem; padding:.2rem .55rem;
-    border:1px solid var(--rule); border-radius:999px;
-    background:color-mix(in oklch, var(--paper-2) 68%, transparent);
-    color:var(--ink-3); font-size:.68rem; line-height:1.2;
-    white-space:nowrap; font-variant-numeric:tabular-nums;
-  }
-  .crumb-stat::before{
-    content:""; width:4px; height:4px; border-radius:50%;
-    background:var(--pine); box-shadow:0 0 0 2px color-mix(in oklch, var(--pine) 16%, transparent);
-  }
-  .topbar .search{ flex-basis:clamp(188px, 17vw, 292px); margin-left:auto; }
-  .topbar .search input{
-    height:38px; padding:.55rem .5rem .55rem 2.08rem;
-    border:1px solid var(--rule-2); border-radius:10px;
-    background:color-mix(in oklch, var(--paper-2) 78%, transparent);
-    transition:border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
-  }
-  .topbar .search input:focus{
-    border-color:var(--seal); background:var(--paper);
-    box-shadow:0 0 0 3px var(--seal-wash);
-  }
-  .topbar .search svg{ left:.72rem; }
-  .topbar .search kbd{
-    right:.52rem; padding:.1rem .3rem; background:var(--paper);
-    border-color:var(--rule); border-radius:5px;
-  }
-  .topbar .btn{ height:38px; padding:.5rem .95rem; border-radius:10px; }
-  .topbar .icon-btn{ width:38px; height:38px; border-radius:10px; }
-  .topbar .avatar{ width:38px; height:38px; }
-  .toolbar{
-    padding:.78rem var(--sp-6);
-    background:color-mix(in oklch, var(--paper-2) 48%, var(--paper));
-  }
-  .toolbar::before{
-    content:"筛选";
-    color:var(--ink-3); font-size:.58rem; font-weight:600;
-    letter-spacing:.18em; margin-right:.15rem;
-  }
-  .chip{ padding:.4rem .8rem; border:1px solid transparent; }
-  .chip.is-on{
-    box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--seal) 15%, transparent);
-  }
-  .row{ height:calc(var(--row-h) + 4px); cursor:pointer; }
-  .row:hover{ background:color-mix(in oklch, var(--paper-2) 74%, var(--paper)); }
-  .row:hover::before{
-    content:""; position:absolute; left:0; top:12px; bottom:12px;
-    width:2px; border-radius:0 2px 2px 0; background:var(--seal); opacity:.58;
-  }
-  .row .fname{ transition:color .18s var(--ease); }
-  .row:hover .fname{ color:var(--seal-deep); }
-  .row .acts .icon-btn{ border-radius:7px; }
-  .group-head{ padding-top:1.85rem; }
-  .group-head .gh-label{ font-size:1.08rem; }
-  .group-head .gh-count{ letter-spacing:.06em; }
-  .grid{ padding-top:1.7rem; }
-  .tile{ cursor:pointer; }
-  .tile .body{ padding:.75rem .8rem .875rem; }
-  .tile .tmeta{ margin-top:.35rem; }
-  .drawer-head{ background:linear-gradient(180deg, var(--paper-2), var(--paper)); }
-}
 </style>
 
 <style>
@@ -2416,6 +2313,110 @@ button,a,input,select,textarea{ touch-action:manipulation; }
 @media (max-width:760px){
   .content.with-drawer .drawer{ width:min(100%,560px); left:50%; right:auto; transform:translate(-50%,105%); }
   .content.with-drawer .drawer{ transform:translate(-50%,0); }
+}
+
+/* ============================================================
+   设计加强 · 档案馆刊头
+   — 只作用于桌面端，保留移动端现有紧凑布局
+   — 强化页面标题 / 统计 / 搜索的层级，不改变业务结构
+   ============================================================ */
+@media (min-width:761px){
+  .topbar{
+    position:relative;
+    align-items:center;
+    gap:clamp(.6rem, .9vw, 1rem);
+    padding:1.62rem var(--sp-6) 1.02rem;
+    background:
+      radial-gradient(70% 160% at 8% -70%, color-mix(in oklch, var(--gold) 10%, transparent), transparent 68%),
+      linear-gradient(180deg, color-mix(in oklch, var(--paper) 92%, var(--paper-2)), var(--paper));
+    box-shadow:0 1px 0 var(--rule), 0 12px 28px -30px oklch(22% .02 256 / .35);
+  }
+  .topbar::before{ display:none; }
+  .crumbs{
+    position:relative;
+    align-items:baseline; min-width:0; flex:0 1 auto;
+  }
+  .crumbs::before{
+    content:"档案索引 · ARCHIVE INDEX";
+    position:absolute; left:.9rem; top:-1.02rem;
+    color:var(--ink-3); font-size:.56rem; font-weight:600;
+    letter-spacing:.24em; white-space:nowrap;
+  }
+  .crumbs .root,
+  .crumbs .current:only-child{
+    position:relative;
+    padding-left:.9rem;
+    font-size:clamp(1.62rem, 1.2rem + .82vw, 2.08rem);
+    line-height:1.04; letter-spacing:-.032em;
+  }
+  .crumbs .root::before,
+  .crumbs .current:only-child::before{
+    content:""; position:absolute; left:0; top:.14em; bottom:.14em;
+    width:3px; border-radius:2px; background:var(--seal);
+  }
+  .crumbs button:not(.root){ font-size:var(--fs-sm); }
+  .crumbs .sep{ font-size:var(--fs-xs); }
+  .crumb-stat{
+    display:inline-flex; align-items:center; gap:.375rem;
+    flex:none; margin-left:.1rem; padding:.2rem .55rem;
+    border:1px solid var(--rule); border-radius:999px;
+    background:color-mix(in oklch, var(--paper-2) 68%, transparent);
+    color:var(--ink-3); font-size:.68rem; line-height:1.2;
+    white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .crumb-stat::before{
+    content:""; width:4px; height:4px; border-radius:50%;
+    background:var(--pine); box-shadow:0 0 0 2px color-mix(in oklch, var(--pine) 16%, transparent);
+  }
+  .topbar .search{ flex-basis:clamp(188px, 17vw, 292px); margin-left:auto; }
+  .topbar .search input{
+    height:38px; padding:.55rem .5rem .55rem 2.08rem;
+    border:1px solid var(--rule-2); border-radius:10px;
+    background:color-mix(in oklch, var(--paper-2) 78%, transparent);
+    transition:border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+  }
+  .topbar .search input:focus{
+    border-color:var(--seal); background:var(--paper);
+    box-shadow:0 0 0 3px var(--seal-wash);
+  }
+  .topbar .search svg{ left:.72rem; }
+  .topbar .search kbd{
+    right:.52rem; padding:.1rem .3rem; background:var(--paper);
+    border-color:var(--rule); border-radius:5px;
+  }
+  .topbar .btn{ height:38px; padding:.5rem .95rem; border-radius:10px; }
+  .topbar .icon-btn{ width:38px; height:38px; border-radius:10px; }
+  .topbar .avatar{ width:38px; height:38px; }
+  .toolbar{
+    padding:.78rem var(--sp-6);
+    background:color-mix(in oklch, var(--paper-2) 48%, var(--paper));
+  }
+  .toolbar::before{
+    content:"筛选";
+    color:var(--ink-3); font-size:.58rem; font-weight:600;
+    letter-spacing:.18em; margin-right:.15rem;
+  }
+  .chip{ padding:.4rem .8rem; border:1px solid transparent; }
+  .chip.is-on{
+    box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--seal) 15%, transparent);
+  }
+  .row{ height:calc(var(--row-h) + 4px); cursor:pointer; }
+  .row:hover{ background:color-mix(in oklch, var(--paper-2) 74%, var(--paper)); }
+  .row:hover::before{
+    content:""; position:absolute; left:0; top:12px; bottom:12px;
+    width:2px; border-radius:0 2px 2px 0; background:var(--seal); opacity:.58;
+  }
+  .row .fname{ transition:color .18s var(--ease); }
+  .row:hover .fname{ color:var(--seal-deep); }
+  .row .acts .icon-btn{ border-radius:7px; }
+  .group-head{ padding-top:1.85rem; }
+  .group-head .gh-label{ font-size:1.08rem; }
+  .group-head .gh-count{ letter-spacing:.06em; }
+  .grid{ padding-top:1.7rem; }
+  .tile{ cursor:pointer; }
+  .tile .body{ padding:.75rem .8rem .875rem; }
+  .tile .tmeta{ margin-top:.35rem; }
+  .drawer-head{ background:linear-gradient(180deg, var(--paper-2), var(--paper)); }
 }
 </style>
 
@@ -9058,36 +9059,322 @@ document.addEventListener('click', async e => {
   }
 }, true);
 
-// 搜索增强：先保留原本本地筛选；云端查询完成后，允许匹配文本内容的文件进入结果集。
+// 搜索增强：保留本地筛选，同时把云端内容命中的文件并入结果集。
+// 关键约束：云端结果只在「我的文件」全站搜索中使用，不能覆盖收藏/分享/标签/回收站的作用域。
 let remoteIds = null, remoteQuery = '', remoteTimer = null;
+let remoteMeta = new Map(), remoteTotal = 0, remoteHasMore = false, remotePending = false, remoteError = '';
 const baseVisibleItems = visibleItems;
+function e10SearchParts(q){
+  try{ if (typeof e9Parse === 'function') return e9Parse(q); }catch(e){}
+  return { f:[], text:String(q || '').toLowerCase() };
+}
+function e10RemoteAllowed(x, P){
+  if (!x || x.trashed) return false;
+  if (typeof e7Dead === 'function' && e7Dead(x)) return false;
+  if (P.f.length && typeof e9Match === 'function' && !e9Match(x, { f:P.f, text:'' })) return false;
+  if (state.filter !== 'all' && (x.kind === 'folder' || GROUP[x.kind] !== state.filter)) return false;
+  return true;
+}
 visibleItems = function(){
   const q = String(state.query || '');
-  if (!q || remoteQuery !== q || !(remoteIds instanceof Set)) return baseVisibleItems();
-  let items = DB.filter(x => remoteIds.has(x.id) && !x.trashed);
-  if (state.filter !== 'all') items = items.filter(x => x.kind !== 'folder' && GROUP[x.kind] === state.filter);
-  return sortItems(items);
+  if (!q || state.view !== 'files' || remoteQuery !== q || !(remoteIds instanceof Set)) return baseVisibleItems();
+  const P = e10SearchParts(q);
+  const local = baseVisibleItems();
+  const remote = DB.filter(x => remoteIds.has(x.id) && e10RemoteAllowed(x, P));
+  const merged = new Map();
+  [...local, ...remote].forEach(x => merged.set(x.id, x));
+  return sortItems([...merged.values()]);
 };
+window.__yunshuSearchRemote = () => ({
+  available: !!E10.base, ids: remoteIds, q: remoteQuery, meta: remoteMeta,
+  total: remoteTotal, hasMore: remoteHasMore, pending: remotePending, error: remoteError
+});
 const searchBox = document.querySelector('#search');
 if (searchBox){
   searchBox.addEventListener('input', () => {
     const q = searchBox.value.trim();
     clearTimeout(remoteTimer);
-    if (!q || !E10.base || /\b(type|size|before|after):/i.test(q)){ remoteIds = null; remoteQuery = ''; renderList(); return; }
+    remoteError = '';
+    const P = e10SearchParts(q);
+    // 收藏/分享/标签/回收站只搜当前视图；没有自由文字时只走本地语法过滤。
+    if (!q || !E10.base || state.view !== 'files' || !P.text){
+      remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0; remoteHasMore = false; remotePending = false;
+      renderList(); return;
+    }
+    remotePending = true; remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0; remoteHasMore = false;
+    renderList();
     remoteTimer = setTimeout(async () => {
       try{
-        const result = await e16Fetch('/search?q=' + encodeURIComponent(q) + '&limit=100');
-        if (searchBox.value.trim() !== q) return;
-        remoteIds = new Set((result.results || []).map(x => x.id));
-        remoteQuery = q;
+        const result = await e10Fetch('/search?q=' + encodeURIComponent(P.text) + '&limit=100');
+        if (searchBox.value.trim() !== q || state.view !== 'files') return;
+        const rows = Array.isArray(result.results) ? result.results : [];
+        remoteIds = new Set(rows.map(x => x.id));
+        remoteMeta = new Map(rows.map(x => [x.id, x]));
+        remoteTotal = Number(result.total) || rows.length;
+        remoteHasMore = !!result.hasMore;
+        remoteQuery = q; remotePending = false; remoteError = '';
         renderList();
       }catch(e){
-        // 搜索端点暂时不可用时，回退到已有的本地文件名搜索。
-        remoteIds = null; remoteQuery = ''; renderList();
+        // 搜索端点暂时不可用时，回退到已有的本地文件名搜索，并把原因交给界面提示。
+        remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0; remoteHasMore = false;
+        remotePending = false; remoteError = (e && e.message) || '内容搜索暂不可用';
+        renderList();
       }
-    }, 320);
+    }, 300);
   });
 }
+})();
+</script>
+
+<script>
+/* ============================================================
+   E45 · 搜索 2.0：作用域、内容命中解释、范围提示与可恢复搜索
+   — 在 E7/E9/E10 之后收口，不再让云端结果越过当前视图
+   — 结果行显示内容摘要或“路径命中”标识
+   — 搜索范围、占位符、空态、统计和 URL 同步
+   ============================================================ */
+(function(){
+'use strict';
+const input = document.querySelector('#search');
+const wrap = document.querySelector('.search');
+const toolbar = document.querySelector('#toolbar');
+if (!input || !wrap || !toolbar) return;
+
+/* 轻量样式：保持档案馆刊头的气味，不引入新的视觉语言 */
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+  .search-summary{
+    flex:1 0 100%; min-width:0; display:flex; align-items:center; gap:.625rem;
+    padding:.45rem 0 .1rem; margin-top:.15rem; border-top:1px dashed var(--rule-2);
+  }
+  .search-summary[hidden]{display:none!important}
+  .search-summary .ss-kicker{
+    flex:none; font-family:var(--font-ui); font-size:.5625rem; line-height:1;
+    letter-spacing:.17em; color:var(--seal); border:1px solid color-mix(in oklch,var(--seal) 28%,transparent);
+    border-radius:4px; padding:.28rem .38rem; background:var(--seal-wash);
+  }
+  .search-summary .ss-scope{flex:none; font-size:var(--fs-sm); color:var(--ink-2); white-space:nowrap}
+  .search-summary .ss-scope b{font-weight:600; color:var(--ink)}
+  .search-summary .ss-count{flex:none; font-family:var(--font-display); font-size:var(--fs-md); color:var(--seal-deep)}
+  .search-summary .ss-state{min-width:0; font-size:var(--fs-xs); color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .search-summary .ss-hint{margin-left:auto; flex:none; font-size:.625rem; color:var(--ink-3); white-space:nowrap; opacity:.84}
+  .search-summary .ss-clear{
+    flex:none; display:inline-flex; align-items:center; gap:.25rem; padding:.25rem .5rem;
+    border-radius:999px; color:var(--ink-2); font-size:var(--fs-xs);
+  }
+  .search-summary .ss-clear:hover{background:var(--paper-3); color:var(--seal-deep)}
+  .search-summary .ss-clear svg{width:12px;height:12px}
+  /* 修正旧规则的嵌套选择器：有查询时隐藏快捷键提示、给清除按钮留位 */
+  .search.has-q > kbd{display:none!important}
+  .search.has-q input{padding-right:1.75rem}
+  .search-hit-badge{
+    display:inline-block; vertical-align:1px; margin-left:.375rem; padding:.06rem .3rem;
+    border-radius:4px; font-size:.5625rem; line-height:1.35; font-weight:500;
+    color:var(--seal-deep); background:var(--seal-wash); border:1px solid color-mix(in oklch,var(--seal) 22%,transparent);
+    white-space:nowrap;
+  }
+  .row.has-snippet{height:auto; min-height:var(--row-h); padding-top:.38rem; padding-bottom:.38rem}
+  .row.has-snippet .name-wrap{align-items:flex-start}
+  .row.has-snippet .subpath.search-snippet{
+    display:flex; align-items:flex-start; gap:.35rem; overflow:visible;
+    white-space:normal; line-height:1.35; color:var(--ink-2);
+  }
+  .row.has-snippet .search-snippet-text{
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    min-width:0; line-height:1.35;
+  }
+  .row.has-snippet .search-snippet-text svg{width:11px;height:11px;margin-top:.16rem;flex:none}
+  @media(max-width:760px){
+    .search-summary{flex-wrap:wrap; gap:.35rem .55rem}
+    .search-summary .ss-hint{display:none}
+    .search-summary .ss-state{flex:1 1 7rem}
+    .search-summary .ss-clear{margin-left:auto}
+  }
+  `;
+  document.head.appendChild(style);
+})();
+
+function e45ScopeName(){
+  if (state.view === 'files') return '全部文件';
+  if (state.view === 'star') return '收藏';
+  if (state.view === 'share') return '分享给我';
+  if (state.view === 'trash') return '回收站';
+  if (state.view === 'tag') return state.tag ? '标签 #' + state.tag : '标签';
+  if (state.view === 'recent') return '最近使用';
+  if (state.view === 'photos') return '照片';
+  return '当前视图';
+}
+function e45Remote(){
+  try{ return typeof window.__yunshuSearchRemote === 'function' ? window.__yunshuSearchRemote() : null; }
+  catch(e){ return null; }
+}
+function e45Cloud(){ const r = e45Remote(); return !!(r && r.available); }
+function e45Items(){
+  if (state.view === 'photos'){
+    const q = String(state.query || '').toLowerCase();
+    return DB.filter(x => (x.kind === 'image' || x.kind === 'video') && !x.trashed &&
+      (!q || x.name.toLowerCase().includes(q)))
+      .sort((a, b) => new Date(b.modified) - new Date(a.modified));
+  }
+  return visibleItems();
+}
+function e45Hit(item){
+  if (!state.query || state.view !== 'files') return null;
+  const r = e45Remote();
+  const m = r && r.meta && r.meta.get ? r.meta.get(item.id) : null;
+  if (!m) return null;
+  if (m.match === 'content' || m.snippet) return { kind:'content', meta:m };
+  if (m.match === 'path') return { kind:'path', meta:m };
+  return null;
+}
+function e45Update(){
+  const scope = e45ScopeName();
+  const cloud = e45Cloud();
+  const q = String(state.query || '').trim();
+  input.placeholder = state.view === 'files'
+    ? (cloud ? '搜索文件、路径或内容…' : '搜索文件名或标签…')
+    : `在${scope}中搜索…`;
+  input.setAttribute('aria-label', state.view === 'files' ? '搜索全部文件' : `在${scope}中搜索`);
+  wrap.classList.toggle('has-q', !!input.value);
+  document.body.classList.toggle('is-searching', !!q);
+  if (!q){ summary.hidden = true; return; }
+  const items = e45Items();
+  const remote = e45Remote();
+  const meta = remote && remote.meta instanceof Map ? remote.meta : new Map();
+  const contentHits = items.filter(x => meta.get(x.id) && meta.get(x.id).snippet).length;
+  const pathHits = items.filter(x => meta.get(x.id) && meta.get(x.id).match === 'path').length;
+  summary.hidden = false;
+  ssScope.innerHTML = `在<b>${esc(scope)}</b>中搜索`;
+  ssCount.textContent = `${items.length} 项${remote && remote.hasMore ? '+' : ''}`;
+  if (remote && remote.pending) ssState.textContent = '已列出本地结果 · 正在检索文件内容…';
+  else if (remote && remote.error) ssState.textContent = '内容检索暂不可用 · 当前仅显示名称 / 标签结果';
+  else if (state.view !== 'files') ssState.textContent = '当前视图内 · 名称 / 标签匹配';
+  else if (cloud) ssState.textContent = contentHits ? `内容命中 ${contentHits} 项` : (pathHits ? `路径命中 ${pathHits} 项` : '名称 / 标签匹配');
+  else ssState.textContent = '本地检索 · 名称 / 标签';
+  if (remote && remote.hasMore && !remote.pending) ssState.textContent += ' · 仅显示前 100 项';
+  ssHint.textContent = cloud ? '内容检索覆盖文本文件前 512 KB' : '支持 type:图片 · tag:设计 · size:>10mb';
+  const stat = document.querySelector('#viewStat');
+  if (stat){
+    const prefix = state.view === 'files' ? '全部文件中' : `${scope}中`;
+    stat.textContent = `${prefix}找到 ${items.length} 项` + (remote && remote.pending ? ' · 检索中…' : '');
+  }
+}
+function e45SyncUrl(){
+  if (location.protocol === 'file:') return;
+  const url = new URL(location.href);
+  if (url.searchParams.has('share')) return;
+  const q = String(state.query || '').trim();
+  if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+  const next = url.pathname + url.search + url.hash;
+  const cur = location.pathname + location.search + location.hash;
+  if (next !== cur){ try{ history.replaceState(null, '', next); }catch(e){} }
+}
+function e45SetQuery(value, render){
+  input.value = value;
+  state.query = String(value || '').trim();
+  if (render !== false) renderList();
+  e45Update();
+  e45SyncUrl();
+}
+
+/* 工具条范围摘要 */
+const summary = document.createElement('div');
+summary.id = 'searchSummary';
+summary.className = 'search-summary';
+summary.hidden = true;
+summary.innerHTML = `
+  <span class="ss-kicker">SEARCH</span>
+  <span class="ss-scope" id="ssScope"></span>
+  <span class="ss-count" id="ssCount"></span>
+  <span class="ss-state" id="ssState"></span>
+  <span class="ss-hint" id="ssHint"></span>
+  <button type="button" class="ss-clear" id="ssClear" aria-label="清除搜索">${icon('i-close')}清除</button>`;
+toolbar.appendChild(summary);
+const ssScope = summary.querySelector('#ssScope');
+const ssCount = summary.querySelector('#ssCount');
+const ssState = summary.querySelector('#ssState');
+const ssHint = summary.querySelector('#ssHint');
+summary.querySelector('#ssClear').addEventListener('click', () => { e45SetQuery(''); input.focus(); });
+
+/* 搜索结果行：内容命中显示摘要；仅路径命中显示来源标识 */
+const _rowHTML45 = rowHTML;
+rowHTML = function(item, i){
+  let h = _rowHTML45(item, i);
+  const hit = e45Hit(item);
+  if (!hit) return h;
+  const snippet = hit.meta && hit.meta.snippet ? String(hit.meta.snippet) : '';
+  if (snippet){
+    h = h.replace(/<div class="subpath">[\s\S]*?<\/div>/,
+      `<div class="subpath search-snippet" title="路径：${esc(pathOf(item))}"><span class="search-snippet-text">${icon('i-search')}${esc(snippet)}</span></div>`);
+    h = h.replace(/(class="row )/, '$1has-snippet ');
+  }else{
+    h = h.replace(/<div class="subpath">([\s\S]*?)<\/div>/,
+      `<div class="subpath"><span class="search-hit-badge">路径命中</span>$1</div>`);
+  }
+  return h;
+};
+const _tileHTML45 = tileHTML;
+tileHTML = function(item, i){
+  let h = _tileHTML45(item, i);
+  const hit = e45Hit(item);
+  if (!hit) return h;
+  const label = hit.kind === 'content' ? '内容命中' : '路径命中';
+  h = h.replace(/<div class="subpath">([\s\S]*?)<\/div>/,
+    `<div class="subpath"><span class="search-hit-badge">${label}</span>$1</div>`);
+  return h;
+};
+
+/* 空态：回收站/收藏不再提示“浏览我的文件” */
+const _emptyHTML45 = emptyHTML;
+emptyHTML = function(){
+  let h = _emptyHTML45();
+  if (!state.query || state.view === 'files') return h;
+  const scope = e45ScopeName();
+  return h.replace('试试换个关键词，或者浏览「我的文件」里的其他目录。', `已在${scope}中查找。试试换个关键词，或检查当前视图。`);
+};
+
+/* 搜索框收入后，统一刷新范围、统计、URL */
+let e45InputTimer = 0;
+input.addEventListener('input', () => {
+  clearTimeout(e45InputTimer);
+  e45InputTimer = setTimeout(() => { e45Update(); e45SyncUrl(); }, 210);
+});
+input.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || (!input.value && !state.query)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  e45SetQuery('', true);
+  input.focus();
+}, true);
+
+const _renderList45 = renderList;
+renderList = function(){
+  _renderList45();
+  e45Update();
+  e45SyncUrl();
+};
+
+/* 刷新/复制链接可恢复搜索现场；前进后退也尽量跟随 */
+(function restoreSearchFromUrl(){
+  if (location.protocol === 'file:') return;
+  const url = new URL(location.href);
+  if (url.searchParams.has('share')) return;
+  const q = url.searchParams.get('q') || '';
+  if (q){
+    input.value = q; state.query = q.trim();
+    // 让 E10 重新发起内容检索；只 restore 本地状态会漏掉内容命中。
+    input.dispatchEvent(new Event('input', { bubbles:true }));
+  }
+  window.addEventListener('popstate', () => {
+    const next = new URL(location.href).searchParams.get('q') || '';
+    if (next === state.query && next === input.value) return;
+    input.value = next; state.query = next.trim();
+    input.dispatchEvent(new Event('input', { bubbles:true }));
+  });
+})();
+
+if (state.query) renderList(); else e45Update();
 })();
 </script>
 
