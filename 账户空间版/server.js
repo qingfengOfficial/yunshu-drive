@@ -3154,7 +3154,7 @@ async function handleRequest(req, res) {
     /* ── 服务端文件搜索：名称 / 路径 / 小型文本文件内容 ───── */
     if (p[0] === 'search' && req.method === 'GET'){
       const query = String(u.searchParams.get('q') || '').trim().slice(0, 120).toLocaleLowerCase();
-      if (!query) return send(res, 200, { query:'', total:0, results:[] });
+      if (!query) return send(res, 200, { query:'', total:0, hasMore:false, results:[] });
       const terms = query.split(/\s+/).filter(Boolean).slice(0, 8);
       const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit')) || 50));
       const includeTrashed = u.searchParams.get('includeTrashed') === '1';
@@ -3164,28 +3164,64 @@ async function handleRequest(req, res) {
         while (parent && parent !== 'root' && !seen.has(parent)){
           seen.add(parent); const p0 = db.items[parent]; if (!p0 || !itemOwnedBy(p0, ownerId)) break; names.unshift(p0.name); parent = p0.parent;
         }
-        return names.join('/');
+        return names.join(' / ');
       };
+      const looksText = (buf, text) => {
+        if (!buf.length) return true;
+        if (buf.includes(0)) return false;
+        let replacement = 0, control = 0;
+        for (let i = 0; i < text.length; i++){
+          const c = text.charCodeAt(i);
+          if (c === 0xFFFD) replacement++;
+          else if (c < 9 || (c > 13 && c < 32)) control++;
+        }
+        return replacement <= Math.max(2, text.length * 0.01) && control <= buf.length * 0.02;
+      };
+      const cleanSnippet = value => String(value || '')
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ')
+        .replace(/\s+/g, ' ').trim().slice(0, 220);
+      let hasMore = false;
       for (const it of Object.values(db.items)){
         if (!itemOwnedBy(it, ownerId) || (!includeTrashed && it.trashed)) continue;
-        const fullPath = pathOf(it).toLocaleLowerCase();
-        let hay = fullPath, snippet = '';
+        const rawPath = pathOf(it);
+        const fullPath = rawPath.toLocaleLowerCase();
+        let hay = fullPath, rawHay = rawPath, snippet = '';
         const file = path.join(BLOBS, safe(it.id));
         if (it.kind !== 'folder' && fs.existsSync(file) && (/(text|json|xml|javascript|csv|markdown)/i.test(it.mime || '') || /\.(txt|md|csv|json|js|ts|css|html|xml|svg|ya?ml|log|ini|sql|py|java|sh)$/i.test(it.name))){
           try{
             const n = Math.min(fs.statSync(file).size, TEXT_PREVIEW_MAX);
             const fd = fs.openSync(file, 'r'); const b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, 0); fs.closeSync(fd);
-            hay += '\n' + b.toString('utf8').toLocaleLowerCase();
+            const text = b.toString('utf8');
+            // 扩展名/MIME 可能误标；用 NUL、替换字符和控制字符再挡一层二进制。
+            if (looksText(b, text)){
+              rawHay += '\n' + text;
+              hay += '\n' + text.toLocaleLowerCase();
+            }
           }catch(e){}
         }
         if (!terms.every(t => hay.includes(t))) continue;
-        const idx = hay.indexOf(terms[0]);
-        if (idx >= 0 && idx >= fullPath.length){ const start = Math.max(fullPath.length, idx - 70); snippet = hay.slice(start, idx + 160).replace(/[\x00-\x08]/g, ''); }
-        results.push({ id:it.id, name:it.name, kind:it.kind, size:it.size || 0, modified:it.modified || '', parent:it.parent || 'root', trashed:!!it.trashed, path:fullPath, snippet });
-        if (results.length >= limit) break;
+        if (results.length >= limit){ hasMore = true; break; }
+        let match = 'content';
+        if (it.name.toLocaleLowerCase().includes(terms[0]) || (it.tag || '').toLocaleLowerCase().includes(terms[0])) match = 'name';
+        else if (fullPath.includes(terms[0])) match = 'path';
+        else {
+          const idx = hay.indexOf(terms[0]);
+          if (idx >= 0 && idx >= fullPath.length){
+            let start = Math.max(fullPath.length, idx - 80);
+            let end = Math.min(rawHay.length, idx + 180);
+            // 切在词/标点边界，避免摘要从半个单词开始。
+            if (start > fullPath.length){
+              const boundary = rawHay.slice(start, idx).search(/[\s，。；、,.;:!?！？]/);
+              if (boundary >= 0) start += boundary + 1;
+            }
+            while (end < rawHay.length && !/[\s，。；、,.;:!?！？]/.test(rawHay[end])) end++;
+            snippet = cleanSnippet((start > fullPath.length ? '…' : '') + rawHay.slice(start, end) + (end < rawHay.length ? '…' : ''));
+          }
+        }
+        results.push({ id:it.id, name:it.name, kind:it.kind, size:it.size || 0, modified:it.modified || '', parent:it.parent || 'root', trashed:!!it.trashed, path:rawPath, snippet, match });
       }
       results.sort((a,b) => (b.modified || '').localeCompare(a.modified || ''));
-      return send(res, 200, { query, total:results.length, results });
+      return send(res, 200, { query, total:results.length, hasMore, results });
     }
 
     /* ── 文件内容预览 ─────────────────────────────────── */
