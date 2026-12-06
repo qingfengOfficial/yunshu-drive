@@ -2346,7 +2346,7 @@ button,a,input,select,textarea{ touch-action:manipulation; }
   .crumbs .current:only-child{
     position:relative;
     padding-left:.9rem;
-    font-size:clamp(1.62rem, 1.2rem + .82vw, 2.08rem);
+    font-size:clamp(1.5rem, 1.16rem + .72vw, 1.92rem);
     line-height:1.04; letter-spacing:-.032em;
   }
   .crumbs .root::before,
@@ -2417,6 +2417,90 @@ button,a,input,select,textarea{ touch-action:manipulation; }
   .tile .body{ padding:.75rem .8rem .875rem; }
   .tile .tmeta{ margin-top:.35rem; }
   .drawer-head{ background:linear-gradient(180deg, var(--paper-2), var(--paper)); }
+}
+</style>
+<style>
+/* ── E48 · 个人档案卡与个人中心 ───────────────────── */
+.pf-card{
+  width:calc(100% - 1.5rem);
+  margin:0 .75rem var(--sp-4);
+  padding:.7rem .75rem .6rem;
+  display:flex; flex-wrap:wrap; align-items:center; gap:.55rem;
+  text-align:left; border:1px solid var(--rule); border-radius:10px;
+  background:
+    linear-gradient(135deg, color-mix(in oklab, var(--seal) 8%, transparent), transparent 58%),
+    var(--paper);
+  transition:border-color .18s var(--ease), background .18s var(--ease), transform .18s var(--ease);
+}
+.pf-card:hover{
+  border-color:color-mix(in oklab, var(--seal) 35%, var(--rule));
+  background:
+    linear-gradient(135deg, color-mix(in oklab, var(--seal) 11%, transparent), transparent 58%),
+    var(--paper);
+  transform:translateY(-1px);
+}
+.pf-card:focus-visible,
+.topbar .avatar[data-pf-ready="1"]:focus-visible{
+  outline:2px solid var(--seal); outline-offset:2px;
+}
+.pf-avatar{
+  width:36px; height:36px; flex:none; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--seal); color:oklch(97% .01 170);
+  font-family:var(--font-display); font-size:.95rem; font-weight:600;
+  box-shadow:inset 0 0 0 1px oklch(100% 0 0 / .2);
+}
+.pf-id{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:.12rem; }
+.pf-id b{ font-size:var(--fs-sm); font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-id span{ font-size:.68rem; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-chev{ color:var(--ink-3); font-size:1rem; line-height:1; flex:none; }
+.pf-track{ flex-basis:100%; height:4px; border-radius:3px; background:var(--paper-4); overflow:hidden; margin-top:.1rem; }
+.pf-track i{ display:block; height:100%; width:0; border-radius:inherit; background:var(--seal); transition:width .45s var(--ease); }
+.pf-meta{ flex-basis:100%; display:flex; justify-content:space-between; gap:.5rem; font-size:.66rem; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.pf-meta span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.topbar .avatar[data-pf-ready="1"]{ cursor:pointer; transition:box-shadow .18s var(--ease), transform .18s var(--ease); }
+.topbar .avatar[data-pf-ready="1"]:hover{ box-shadow:inset 0 0 0 1px oklch(100% 0 0 / .2), 0 0 0 3px var(--seal-wash); transform:translateY(-1px); }
+
+.pf-pop{
+  position:fixed; z-index:90; width:min(344px, calc(100vw - 32px));
+  padding:.9rem;
+  background:var(--paper); border:1px solid var(--rule-2); border-radius:12px;
+  box-shadow:0 18px 50px oklch(20% .02 80 / .18), 0 2px 8px oklch(20% .02 80 / .06);
+}
+.pf-pop[hidden]{ display:none; }
+.pf-pop-head{ display:flex; align-items:center; gap:.7rem; }
+.pf-pop-head .pf-avatar{ width:42px; height:42px; font-size:1.05rem; }
+.pf-pop-id{ min-width:0; flex:1; }
+.pf-pop-id b{ display:block; font-family:var(--font-display); font-size:1.05rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-pop-id span{ display:block; margin-top:.15rem; font-size:var(--fs-xs); color:var(--ink-3); }
+.pf-close{ width:30px; height:30px; border-radius:7px; display:grid; place-items:center; color:var(--ink-3); flex:none; }
+.pf-close:hover{ background:var(--paper-3); color:var(--ink); }
+.pf-close svg{ width:16px; height:16px; }
+.pf-facts{ margin:.75rem 0 0; padding:.55rem .65rem; border:1px solid var(--rule); border-radius:8px; background:var(--paper-2); }
+.pf-facts div{ display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; padding:.18rem 0; }
+.pf-facts dt{ font-size:.68rem; color:var(--ink-3); flex:none; }
+.pf-facts dd{ margin:0; min-width:0; font-size:.72rem; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
+.pf-qhead{ display:flex; align-items:baseline; gap:.3rem; margin:.85rem 0 .4rem; }
+.pf-qhead b{ font-family:var(--font-display); font-size:1.25rem; font-weight:600; letter-spacing:.01em; }
+.pf-qhead span{ font-size:var(--fs-xs); color:var(--ink-3); }
+.pf-qhead em{ margin-left:auto; font-style:normal; font-size:.68rem; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.pf-qbar{ height:7px; border-radius:4px; background:var(--paper-4); overflow:hidden; }
+.pf-qbar i{ display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg, var(--seal), color-mix(in oklab, var(--seal) 62%, var(--gold))); transition:width .45s var(--ease); }
+.pf-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin:.7rem 0 .8rem; }
+.pf-stat{ padding:.45rem .35rem; border-radius:7px; background:var(--paper-2); text-align:center; }
+.pf-stat b{ display:block; font-family:var(--font-display); font-size:1rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.pf-stat span{ display:block; margin-top:.12rem; font-size:.62rem; color:var(--ink-3); }
+.pf-acts{ display:grid; grid-template-columns:1fr 1fr; gap:.38rem; }
+.pf-act{ display:inline-flex; align-items:center; justify-content:center; gap:.3rem; min-height:34px; padding:.35rem .55rem; border:1px solid var(--rule); border-radius:7px; font-size:var(--fs-xs); color:var(--ink-2); background:var(--paper); }
+.pf-act:hover{ background:var(--paper-3); color:var(--ink); }
+.pf-act.is-primary{ grid-column:1 / -1; border-color:color-mix(in oklab, var(--seal) 28%, var(--rule)); color:var(--seal-deep); background:var(--seal-wash); }
+.pf-act svg{ width:14px; height:14px; }
+.pf-note{ margin:.6rem 0 0; font-size:.62rem; line-height:1.5; color:var(--ink-3); }
+/* 后台入口保留在侧栏，顶栏让位给完整的面包屑标题 */
+#adminEntryBtn{ display:none !important; }
+@media(max-width:640px){
+  .pf-pop{ top:auto !important; right:12px !important; left:12px; bottom:12px; width:auto; }
+  .pf-act{ min-height:40px; }
 }
 </style>
 
@@ -10048,6 +10132,242 @@ handlePanel=function(act,el){if(act==='security-center'){e33OpenSecurityCenter()
   }, true);
   mount();
   setInterval(mount, 1200);
+})();
+</script>
+<script>
+/* ============================================================
+   E48 · 个人主界面：账户档案卡 + 个人中心
+   — 侧栏展示当前账户、角色、空间用量
+   — 点击头像或档案卡查看邮箱、配额、文件统计与快捷入口
+   ============================================================ */
+(function(){
+'use strict';
+const boot = window.YUNSHU_BOOT || {};
+if (boot.publicMode) return;
+
+const ROLE = { admin:'管理员', editor:'编辑者', viewer:'只读成员' };
+const roleText = r => ROLE[r] || r || '成员';
+const me = () => window.YUNSHU_ME || {};
+let emailState = undefined;   // undefined / null = 读取中，'' = 未绑定
+let emailLoading = false;
+
+function initial(name){
+  const s = String(name || '我').trim();
+  if (!s) return '我';
+  return /^[a-z]/i.test(s) ? s.slice(0,1).toUpperCase() : s.slice(0,1);
+}
+function size(n){
+  if (typeof fmtSize === 'function') return fmtSize(n);
+  if (!Number.isFinite(Number(n))) return '—';
+  const b = Number(n);
+  if (b < 1024) return b + ' B';
+  const u = ['KB','MB','GB','TB']; let i = -1, v = b;
+  do { v /= 1024; i++; } while (v >= 1024 && i < u.length - 1);
+  return (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + ' ' + u[i];
+}
+function totals(){
+  let list = [];
+  try { if (typeof DB !== 'undefined' && Array.isArray(DB)) list = DB; } catch(e){}
+  const live = list.filter(x => !x.trashed);
+  const used = list.reduce((s, x) => s + (Number(x.size) || 0), 0);
+  const quota = Number(me().quota) || (typeof QUOTA !== 'undefined' ? Number(QUOTA) : 0) || 0;
+  const pct = quota ? Math.min(100, used / quota * 100) : 0;
+  return {
+    used, quota, pct,
+    files: live.filter(x => x.kind !== 'folder').length,
+    folders: live.filter(x => x.kind === 'folder').length,
+    trash: list.filter(x => x.trashed).length
+  };
+}
+function pctText(p){
+  if (!p) return '0%';
+  if (p > 0 && p < 1) return '<1%';
+  return Math.round(p) + '%';
+}
+function emailText(){
+  if (emailState === undefined || emailState === null) return '读取中…';
+  return emailState || '未绑定邮箱';
+}
+function ensureEmail(){
+  const known = me().email;
+  if (known){ emailState = String(known); return; }
+  if (emailLoading || emailState !== undefined) return;
+  emailLoading = true; emailState = null;
+  fetch(location.origin + '/auth/session', { headers: { Accept:'application/json' }, credentials:'same-origin' })
+    .then(r => r.ok ? r.json() : {})
+    .then(j => { emailState = String((j && j.email) || ''); })
+    .catch(() => { emailState = ''; })
+    .then(() => { emailLoading = false; render(); });
+}
+
+let pop = null, card = null;
+function placePop(){
+  if (!pop || pop.hidden || innerWidth <= 640) return;
+  const av = document.querySelector('.topbar .avatar');
+  if (!av) return;
+  const r = av.getBoundingClientRect();
+  pop.style.top = Math.round(r.bottom + 10) + 'px';
+  pop.style.right = Math.max(12, Math.round(innerWidth - r.right)) + 'px';
+  pop.style.left = 'auto';
+  pop.style.bottom = 'auto';
+}
+function setExpanded(open){
+  const av = document.querySelector('.topbar .avatar');
+  if (av) av.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (card) card.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closePop(){
+  if (!pop) return;
+  pop.hidden = true;
+  setExpanded(false);
+}
+function openPop(){
+  createUI(); render();
+  if (!pop) return;
+  pop.hidden = false;
+  placePop();
+  setExpanded(true);
+}
+function togglePop(){ if (pop && !pop.hidden) closePop(); else openPop(); }
+
+function createUI(){
+  if (card || !document.querySelector('.sidebar .brand')) return;
+  card = document.createElement('button');
+  card.id = 'pfCard';
+  card.className = 'pf-card';
+  card.type = 'button';
+  card.setAttribute('aria-haspopup','dialog');
+  card.setAttribute('aria-controls','pfPop');
+  card.setAttribute('aria-expanded','false');
+  card.innerHTML = `
+    <span class="pf-avatar" id="pfAvatar">我</span>
+    <span class="pf-id"><b id="pfName">当前账户</b><span id="pfRole">个人云盘</span></span>
+    <span class="pf-chev" aria-hidden="true">›</span>
+    <span class="pf-track" aria-hidden="true"><i id="pfMeter"></i></span>
+    <span class="pf-meta"><span id="pfUsage">—</span><span id="pfCount">—</span></span>`;
+  document.querySelector('.sidebar .brand').insertAdjacentElement('afterend', card);
+
+  pop = document.createElement('div');
+  pop.id = 'pfPop';
+  pop.className = 'pf-pop';
+  pop.hidden = true;
+  pop.setAttribute('role','dialog');
+  pop.setAttribute('aria-modal','false');
+  pop.setAttribute('aria-label','个人中心');
+  pop.innerHTML = `
+    <div class="pf-pop-head">
+      <span class="pf-avatar" id="pfPopAvatar">我</span>
+      <div class="pf-pop-id"><b id="pfPopName">当前账户</b><span id="pfPopRole">个人云盘</span></div>
+      <button class="pf-close" id="pfClose" type="button" aria-label="关闭个人中心"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <dl class="pf-facts">
+      <div><dt>登录邮箱</dt><dd id="pfEmail">读取中…</dd></div>
+      <div><dt>空间类型</dt><dd>个人云盘 · 独立空间</dd></div>
+    </dl>
+    <div class="pf-qhead"><b id="pfUsed">—</b><span id="pfQuota">/ —</span><em id="pfPct">—</em></div>
+    <div class="pf-qbar" role="img" aria-label="空间用量"><i id="pfQbar"></i></div>
+    <div class="pf-stats">
+      <div class="pf-stat"><b id="pfFiles">0</b><span>文件</span></div>
+      <div class="pf-stat"><b id="pfFolders">0</b><span>文件夹</span></div>
+      <div class="pf-stat"><b id="pfTrash">0</b><span>回收站</span></div>
+    </div>
+    <div class="pf-acts">
+      <button class="pf-act is-primary" id="pfPrimary" type="button" data-pf-act="security">账户安全与设备管理</button>
+      <button class="pf-act" type="button" data-pf-act="storage">存储分析</button>
+      <button class="pf-act" type="button" data-pf-act="settings">偏好设置</button>
+    </div>
+    <p class="pf-note">这里只展示当前账户的用量与空间配额，不展示其他成员的文件内容。</p>`;
+  document.body.appendChild(pop);
+
+  const av = document.querySelector('.topbar .avatar');
+  if (av){
+    av.dataset.pfReady = '1';
+    av.setAttribute('role','button');
+    av.tabIndex = 0;
+    av.setAttribute('aria-haspopup','dialog');
+    av.setAttribute('aria-controls','pfPop');
+    av.setAttribute('aria-expanded','false');
+    av.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePop(); }
+      if (e.key === 'Escape') closePop();
+    });
+  }
+}
+
+function bindOnce(){
+  if (document.documentElement.dataset.pfBound) return;
+  document.documentElement.dataset.pfBound = '1';
+  document.addEventListener('click', e => {
+    const av = e.target.closest('.topbar .avatar');
+    if (av || e.target.closest('#pfCard')){
+      e.preventDefault(); e.stopImmediatePropagation(); togglePop(); return;
+    }
+    if (e.target.closest('#pfClose')){
+      e.preventDefault(); e.stopImmediatePropagation(); closePop(); return;
+    }
+    const act = e.target.closest('[data-pf-act]');
+    if (act){
+      e.preventDefault(); e.stopImmediatePropagation();
+      const name = act.dataset.pfAct;
+      closePop();
+      setTimeout(() => {
+        try{
+          if (name === 'security') handlePanel('security-center');
+          else if (name === 'admin') handlePanel('admin-stats');
+          else if (name === 'storage') openStorage();
+          else if (name === 'settings') openHelp('settings');
+        }catch(err){ toast('入口暂未就绪，请刷新页面'); }
+      }, 0);
+      return;
+    }
+    if (pop && !pop.hidden && !e.target.closest('#pfPop')) closePop();
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+  addEventListener('resize', placePop);
+}
+
+function render(){
+  const who = me();
+  if (!who.user) return;
+  createUI();
+  if (!card) return;
+  const t = totals();
+  const name = String(who.user || '当前账户');
+  const role = roleText(who.role);
+  const avText = initial(name);
+  const usage = size(t.used) + ' / ' + size(t.quota);
+  const count = t.files + ' 个文件';
+  const pct = pctText(t.pct);
+
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  const setW = (id, value) => { const el = document.getElementById(id); if (el) el.style.width = value; };
+  set('pfAvatar', avText); set('pfName', name); set('pfRole', role + ' · 个人云盘');
+  set('pfUsage', usage); set('pfCount', count); setW('pfMeter', t.pct.toFixed(2) + '%');
+  set('pfPopAvatar', avText); set('pfPopName', name); set('pfPopRole', role + ' · 个人云盘');
+  set('pfEmail', emailText()); set('pfUsed', size(t.used)); set('pfQuota', '/ ' + size(t.quota));
+  set('pfPct', pct); setW('pfQbar', t.pct.toFixed(2) + '%');
+  set('pfFiles', String(t.files)); set('pfFolders', String(t.folders)); set('pfTrash', String(t.trash));
+  const primary = document.getElementById('pfPrimary');
+  if (primary){
+    const admin = !who.role || who.role === 'admin';
+    primary.dataset.pfAct = admin ? 'admin' : 'security';
+    primary.textContent = admin ? '后台总览' : '账户安全与设备管理';
+  }
+  const qbar = document.getElementById('pfQbar');
+  if (qbar) qbar.parentElement.setAttribute('aria-label', `已用 ${size(t.used)}，共 ${size(t.quota)}，${pct}`);
+  card.setAttribute('aria-label', `${name}，${role}，${usage}，${count}，打开个人中心`);
+  const av = document.querySelector('.topbar .avatar');
+  if (av) av.title = `${name} · ${role} · 点击打开个人中心`;
+  ensureEmail();
+}
+
+function mount(){
+  if (!me().user) return;
+  bindOnce(); createUI(); render();
+}
+mount();
+[400, 1200, 3000, 7000].forEach(ms => setTimeout(mount, ms));
+setInterval(render, 2500);
 })();
 </script>
 </body>
