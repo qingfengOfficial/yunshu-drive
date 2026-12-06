@@ -1,0 +1,45 @@
+云枢网盘 · E52 最终验收记录
+生成时间：2026-12-06（Asia/Shanghai）
+
+【源码】
+路径：yunshu/index.html
+大小：577562 bytes
+SHA-256：ddf0cf6eec23e8570fc053456929c77bd4a06a06d6ff8652d9697bb9b26ed4eb
+包内根页面 / 账户空间版 / 公共投递版三份 index.html 与此哈希一致。
+
+【运行】
+账户版 http://127.0.0.1:8088 健康检查：ok:true，version 8，accessMode account
+公共版 http://127.0.0.1:8089 健康检查：ok:true，version 8，accessMode public
+页面加载无 pageerror / console error，无 4xx 资源请求。
+
+【响应式】
+宽度   scrollWidth==clientWidth   错误   4xx   末个筛选标签与视图切换间距
+ 320     True                   0      0     8px
+ 340     True                   0      0     28px
+ 360     True                   0      0     20px
+ 390     True                   0      0     20px
+ 430     True                   0      0     60px
+ 760     True                   0      0     319px
+ 800     True                   0      0     294px
+ 900     True                   0      0     394px
+1024     True                   0      0     266px
+1180     True                   0      0     422px
+1440     True                   0      0     682px
+
+【关键点】
+1024px 搜索：标题「我的文件」，宽度 120px / 文本 120px；顶栏重复统计 display:none；工具条命中数 67 项；清除按钮 24px；无横向溢出。
+900px 最近使用：最后改动「今天 12:21」，white-space:normal，副行高度 16px，未裁切。
+390px 公共投递：标题「云枢 · 公共投递」（等待 2 秒后仍保持，不被追加「· 云枢」），公共徽记「公」role=img，底栏 display:none，无横向溢出。
+网格复选框：tabindex=0，Space 选中 1 项，aria-checked=true。
+对比度抽样（浅色 / 深色）：
+正文 16.25 / 15.1；次要文字 5.21 / 5.9；
+朱砂文字 4.94 / 6.49；朱砂主按钮文字 4.98 / 4.55；
+选择框边界 3.19 / 6.13。
+
+【覆盖场景】
+1440 / 1180 / 1024 / 900 / 800 / 760 / 430 / 390 / 360 / 340 / 320；纸本浅色与夜读深色；列表与网格；根目录 / 文件夹 / 最近使用 / 空收藏 / 搜索结果 / 多选 / 详情抽屉 / 公共投递版。
+
+【边界】
+本记录为本地 Chromium 自动化与截图验收，不等同于 iOS Safari、Firefox 或真实手机的系统字号、省电策略和触控手感测试。
+公共投递版为匿名可写空间，对外部署需 HTTPS 反向代理，不要放敏感资料。
+
