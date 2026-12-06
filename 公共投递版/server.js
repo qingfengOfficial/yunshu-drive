@@ -3154,11 +3154,12 @@ async function handleRequest(req, res) {
     /* ── 服务端文件搜索：名称 / 路径 / 小型文本文件内容 ───── */
     if (p[0] === 'search' && req.method === 'GET'){
       const query = String(u.searchParams.get('q') || '').trim().slice(0, 120).toLocaleLowerCase();
-      if (!query) return send(res, 200, { query:'', total:0, hasMore:false, results:[] });
-      const terms = query.split(/\s+/).filter(Boolean).slice(0, 8);
       const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit')) || 50));
+      const offset = Math.max(0, Math.min(5000, Number(u.searchParams.get('offset')) || 0));
+      if (!query) return send(res, 200, { query:'', total:0, offset, limit, hasMore:false, results:[] });
+      const terms = query.split(/\s+/).filter(Boolean).slice(0, 8);
       const includeTrashed = u.searchParams.get('includeTrashed') === '1';
-      const results = [];
+      const matches = [];
       const pathOf = it => {
         const names = [it.name], seen = new Set([it.id]); let parent = it.parent;
         while (parent && parent !== 'root' && !seen.has(parent)){
@@ -3180,14 +3181,18 @@ async function handleRequest(req, res) {
       const cleanSnippet = value => String(value || '')
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ')
         .replace(/\s+/g, ' ').trim().slice(0, 220);
-      let hasMore = false;
       for (const it of Object.values(db.items)){
         if (!itemOwnedBy(it, ownerId) || (!includeTrashed && it.trashed)) continue;
         const rawPath = pathOf(it);
         const fullPath = rawPath.toLocaleLowerCase();
-        let hay = fullPath, rawHay = rawPath, snippet = '';
+        const nameHay = (String(it.name || '') + ' ' + String(it.tag || '')).toLocaleLowerCase();
+        const nameMatch = terms.every(t => nameHay.includes(t));
+        const pathMatch = terms.every(t => fullPath.includes(t));
+        let hay = fullPath, rawHay = rawPath, snippet = '', contentMatch = false;
         const file = path.join(BLOBS, safe(it.id));
-        if (it.kind !== 'folder' && fs.existsSync(file) && (/(text|json|xml|javascript|csv|markdown)/i.test(it.mime || '') || /\.(txt|md|csv|json|js|ts|css|html|xml|svg|ya?ml|log|ini|sql|py|java|sh)$/i.test(it.name))){
+        // 只有名称和路径都没有全量命中时才读正文；路径命中文件夹不再把所有子文件正文读一遍。
+        if (!nameMatch && !pathMatch && it.kind !== 'folder' && fs.existsSync(file) &&
+            (/(text|json|xml|javascript|csv|markdown)/i.test(it.mime || '') || /\.(txt|md|csv|json|js|ts|css|html|xml|svg|ya?ml|log|ini|sql|py|java|sh)$/i.test(it.name))){
           try{
             const n = Math.min(fs.statSync(file).size, TEXT_PREVIEW_MAX);
             const fd = fs.openSync(file, 'r'); const b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, 0); fs.closeSync(fd);
@@ -3196,15 +3201,13 @@ async function handleRequest(req, res) {
             if (looksText(b, text)){
               rawHay += '\n' + text;
               hay += '\n' + text.toLocaleLowerCase();
+              contentMatch = terms.every(t => hay.includes(t));
             }
           }catch(e){}
         }
-        if (!terms.every(t => hay.includes(t))) continue;
-        if (results.length >= limit){ hasMore = true; break; }
-        let match = 'content';
-        if (it.name.toLocaleLowerCase().includes(terms[0]) || (it.tag || '').toLocaleLowerCase().includes(terms[0])) match = 'name';
-        else if (fullPath.includes(terms[0])) match = 'path';
-        else {
+        if (!nameMatch && !pathMatch && !contentMatch) continue;
+        const match = nameMatch ? 'name' : (pathMatch ? 'path' : 'content');
+        if (match === 'content'){
           const idx = hay.indexOf(terms[0]);
           if (idx >= 0 && idx >= fullPath.length){
             let start = Math.max(fullPath.length, idx - 80);
@@ -3218,10 +3221,12 @@ async function handleRequest(req, res) {
             snippet = cleanSnippet((start > fullPath.length ? '…' : '') + rawHay.slice(start, end) + (end < rawHay.length ? '…' : ''));
           }
         }
-        results.push({ id:it.id, name:it.name, kind:it.kind, size:it.size || 0, modified:it.modified || '', parent:it.parent || 'root', trashed:!!it.trashed, path:rawPath, snippet, match });
+        matches.push({ id:it.id, name:it.name, kind:it.kind, size:it.size || 0, modified:it.modified || '', parent:it.parent || 'root', trashed:!!it.trashed, path:rawPath, snippet, match });
       }
-      results.sort((a,b) => (b.modified || '').localeCompare(a.modified || ''));
-      return send(res, 200, { query, total:results.length, hasMore, results });
+      matches.sort((a,b) => (b.modified || '').localeCompare(a.modified || ''));
+      const total = matches.length;
+      const page = matches.slice(offset, offset + limit);
+      return send(res, 200, { query, total, offset, limit, hasMore: offset + page.length < total, results:page });
     }
 
     /* ── 文件内容预览 ─────────────────────────────────── */
