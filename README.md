@@ -9,7 +9,7 @@
 - **零依赖**：只需要 Node.js ≥ 18，不需要数据库和 Redis。
 - **一键部署**：生成管理员令牌、写配置、启动双版本、健康检查、打印登录信息。
 
-当前版本：**v1.0.2**（E52 最终验收，基于 E51 · 视图卷宗，含 E50 文件夹卷宗 / E49 卷首摘要）。
+当前版本：**v1.0.3**（Apache-2.0 许可证；功能基线为 E52 最终验收，基于 E51 · 视图卷宗，含 E50 文件夹卷宗 / E49 卷首摘要）。
 
 ## 功能
 
@@ -57,10 +57,10 @@
 
 ## 一键启动
 
-从 GitHub Release 下载资产 `yunshu-drive-v1.0.2.zip`，解压后运行：
+从 GitHub Release 下载资产 `yunshu-drive-v1.0.3.zip`，解压后运行：
 
 ```bash
-unzip yunshu-drive-v1.0.2.zip
+unzip yunshu-drive-v1.0.3.zip
 cd 云枢网盘-双版本
 bash 一键部署.sh
 ```
@@ -134,5 +134,10 @@ bash 一键部署.sh token
 - [E48 个人主界面](docs/releases/E48个人主界面.md)
 - [E44 回收站生命周期](docs/releases/E44回收站生命周期与运维清理.md)
 - [E43 分享访问上限与传输恢复](docs/releases/E43分享访问上限与传输恢复.md)
+- [v1.0.3 发布说明](docs/RELEASE_v1.0.3.md)
 - [v1.0.2 发布说明](docs/RELEASE_v1.0.2.md)
 - [v1.0.1 发布说明](docs/RELEASE_v1.0.1.md)
+
+## 开源协议
+
+本项目使用 [Apache License 2.0](LICENSE)。版权声明见 [NOTICE](NOTICE)。

@@ -102,3 +102,7 @@ curl -s http://127.0.0.1:8089/me
 # 账户版：匿名必须 401
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8088/me
 ```
+
+## 开源协议
+
+本项目使用 [Apache License 2.0](LICENSE)。版权声明见 [NOTICE](NOTICE)。
