@@ -2130,6 +2130,109 @@ button,[role="button"],.row,.tile{ touch-action:manipulation; }
 .sync-dot[data-s="ok"]{ background:var(--pine); }
 .sync-dot[data-s="busy"]{ background:var(--gold); }
 .sync-dot[data-s="err"]{ background:var(--seal); }
+/* ============================================================
+   设计加强 · 档案馆刊头
+   — 只作用于桌面端，保留移动端现有紧凑布局
+   — 强化页面标题 / 统计 / 搜索的层级，不改变业务结构
+   ============================================================ */
+@media (min-width:761px){
+  .topbar{
+    position:relative;
+    align-items:center;
+    gap:clamp(.6rem, .9vw, 1rem);
+    padding:1.62rem var(--sp-6) 1.02rem;
+    background:
+      radial-gradient(70% 160% at 8% -70%, color-mix(in oklch, var(--gold) 10%, transparent), transparent 68%),
+      linear-gradient(180deg, color-mix(in oklch, var(--paper) 92%, var(--paper-2)), var(--paper));
+    box-shadow:0 1px 0 var(--rule), 0 12px 28px -30px oklch(22% .02 256 / .35);
+  }
+  .topbar::before{ display:none; }
+  .crumbs{
+    position:relative;
+    align-items:baseline; min-width:0; flex:0 1 auto;
+  }
+  .crumbs::before{
+    content:"档案索引 · ARCHIVE INDEX";
+    position:absolute; left:.9rem; top:-1.02rem;
+    color:var(--ink-3); font-size:.56rem; font-weight:600;
+    letter-spacing:.24em; white-space:nowrap;
+  }
+  .crumbs .root,
+  .crumbs .current:only-child{
+    position:relative;
+    padding-left:.9rem;
+    font-size:clamp(1.62rem, 1.2rem + .82vw, 2.08rem);
+    line-height:1.04; letter-spacing:-.032em;
+  }
+  .crumbs .root::before,
+  .crumbs .current:only-child::before{
+    content:""; position:absolute; left:0; top:.14em; bottom:.14em;
+    width:3px; border-radius:2px; background:var(--seal);
+  }
+  .crumbs button:not(.root){ font-size:var(--fs-sm); }
+  .crumbs .sep{ font-size:var(--fs-xs); }
+  .crumb-stat{
+    display:inline-flex; align-items:center; gap:.375rem;
+    flex:none; margin-left:.1rem; padding:.2rem .55rem;
+    border:1px solid var(--rule); border-radius:999px;
+    background:color-mix(in oklch, var(--paper-2) 68%, transparent);
+    color:var(--ink-3); font-size:.68rem; line-height:1.2;
+    white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .crumb-stat::before{
+    content:""; width:4px; height:4px; border-radius:50%;
+    background:var(--pine); box-shadow:0 0 0 2px color-mix(in oklch, var(--pine) 16%, transparent);
+  }
+  .topbar .search{ flex-basis:clamp(188px, 17vw, 292px); margin-left:auto; }
+  .topbar .search input{
+    height:38px; padding:.55rem .5rem .55rem 2.08rem;
+    border:1px solid var(--rule-2); border-radius:10px;
+    background:color-mix(in oklch, var(--paper-2) 78%, transparent);
+    transition:border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+  }
+  .topbar .search input:focus{
+    border-color:var(--seal); background:var(--paper);
+    box-shadow:0 0 0 3px var(--seal-wash);
+  }
+  .topbar .search svg{ left:.72rem; }
+  .topbar .search kbd{
+    right:.52rem; padding:.1rem .3rem; background:var(--paper);
+    border-color:var(--rule); border-radius:5px;
+  }
+  .topbar .btn{ height:38px; padding:.5rem .95rem; border-radius:10px; }
+  .topbar .icon-btn{ width:38px; height:38px; border-radius:10px; }
+  .topbar .avatar{ width:38px; height:38px; }
+  .toolbar{
+    padding:.78rem var(--sp-6);
+    background:color-mix(in oklch, var(--paper-2) 48%, var(--paper));
+  }
+  .toolbar::before{
+    content:"筛选";
+    color:var(--ink-3); font-size:.58rem; font-weight:600;
+    letter-spacing:.18em; margin-right:.15rem;
+  }
+  .chip{ padding:.4rem .8rem; border:1px solid transparent; }
+  .chip.is-on{
+    box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--seal) 15%, transparent);
+  }
+  .row{ height:calc(var(--row-h) + 4px); cursor:pointer; }
+  .row:hover{ background:color-mix(in oklch, var(--paper-2) 74%, var(--paper)); }
+  .row:hover::before{
+    content:""; position:absolute; left:0; top:12px; bottom:12px;
+    width:2px; border-radius:0 2px 2px 0; background:var(--seal); opacity:.58;
+  }
+  .row .fname{ transition:color .18s var(--ease); }
+  .row:hover .fname{ color:var(--seal-deep); }
+  .row .acts .icon-btn{ border-radius:7px; }
+  .group-head{ padding-top:1.85rem; }
+  .group-head .gh-label{ font-size:1.08rem; }
+  .group-head .gh-count{ letter-spacing:.06em; }
+  .grid{ padding-top:1.7rem; }
+  .tile{ cursor:pointer; }
+  .tile .body{ padding:.75rem .8rem .875rem; }
+  .tile .tmeta{ margin-top:.35rem; }
+  .drawer-head{ background:linear-gradient(180deg, var(--paper-2), var(--paper)); }
+}
 </style>
 
 <style>
