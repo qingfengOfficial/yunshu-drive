@@ -3153,11 +3153,51 @@ async function handleRequest(req, res) {
     }
     /* ── 服务端文件搜索：名称 / 路径 / 小型文本文件内容 ───── */
     if (p[0] === 'search' && req.method === 'GET'){
-      const query = String(u.searchParams.get('q') || '').trim().slice(0, 120).toLocaleLowerCase();
+      const rawQuery = String(u.searchParams.get('q') || '').trim().slice(0, 120);
+      const query = rawQuery.toLocaleLowerCase();
       const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit')) || 50));
-      const offset = Math.max(0, Math.min(5000, Number(u.searchParams.get('offset')) || 0));
+      const offset = Math.max(0, Math.floor(Number(u.searchParams.get('offset')) || 0));
       if (!query) return send(res, 200, { query:'', total:0, offset, limit, hasMore:false, results:[] });
-      const terms = query.split(/\s+/).filter(Boolean).slice(0, 8);
+      /* 与前端 E9 语法保持一致：type:/tag:/owner:/is:/size: 只作为过滤条件，
+         不参与名称、路径、正文的词项匹配；否则 type:代码 云枢 会把 type:代码 当正文词。 */
+      const filterNames = { '类型':'type', '标签':'tag', '所有者':'owner', '大小':'size' };
+      const filters = { type:[], tag:[], owner:[], is:[], size:[] };
+      const terms = [];
+      for (const token of query.split(/\s+/).filter(Boolean).slice(0, 12)){
+        const m = token.match(/^(type|类型|tag|标签|owner|所有者|is|size|大小)[:：](.+)$/i);
+        if (!m){ terms.push(token); continue; }
+        const key = filterNames[m[1]] || m[1].toLowerCase();
+        if (filters[key]) filters[key].push(m[2]);
+      }
+      terms.splice(8);
+      const e9Group = { pdf:'doc', doc:'doc', sheet:'doc', slide:'doc', image:'image', video:'video', audio:'audio', archive:'other', code:'other', fig:'other', file:'other' };
+      const e9Label = { folder:'文件夹', pdf:'PDF 文档', doc:'Word 文档', sheet:'表格', slide:'演示文稿', image:'图片', video:'视频', audio:'音频', archive:'压缩包', code:'代码 / 文本', fig:'设计源文件', file:'文件' };
+      const e9Limit = value => {
+        const m = String(value).match(/^([<>])(\d+(?:\.\d+)?)(b|kb|mb|gb)?$/);
+        return m ? [m[1], +m[2] * ({ b:1, kb:1024, mb:1048576, gb:1073741824 })[m[3] || 'mb']] : null;
+      };
+      const e9Filter = it => {
+        for (const value of filters.type){
+          if (it.kind === 'folder') return false;
+          const group = e9Group[it.kind] || 'other';
+          if (!(group === value || it.kind === value || String(e9Label[it.kind] || '').toLowerCase().includes(value))) return false;
+        }
+        for (const value of filters.tag) if (!String(it.tag || '').toLowerCase().includes(value)) return false;
+        for (const value of filters.owner) if (!String(it.owner || '我').toLowerCase().includes(value)) return false;
+        for (const value of filters.is){
+          if (value === 'star' || value === '收藏'){ if (!it.star) return false; }
+          else if (value === 'shared' || value === '共享'){ if (!(it.shared && it.shared.length)) return false; }
+          else if (value === 'folder' || value === '文件夹'){ if (it.kind !== 'folder') return false; }
+          else if (value === 'file' || value === '文件'){ if (it.kind === 'folder') return false; }
+          else return false;
+        }
+        for (const value of filters.size){
+          const r = e9Limit(value);
+          if (!r || it.kind === 'folder') return false;
+          if (r[0] === '>' ? (it.size || 0) <= r[1] : (it.size || 0) >= r[1]) return false;
+        }
+        return true;
+      };
       const includeTrashed = u.searchParams.get('includeTrashed') === '1';
       const matches = [];
       const pathOf = it => {
@@ -3183,15 +3223,17 @@ async function handleRequest(req, res) {
         .replace(/\s+/g, ' ').trim().slice(0, 220);
       for (const it of Object.values(db.items)){
         if (!itemOwnedBy(it, ownerId) || (!includeTrashed && it.trashed)) continue;
+        if (!e9Filter(it)) continue;
+        const hasTerms = terms.length > 0;
         const rawPath = pathOf(it);
         const fullPath = rawPath.toLocaleLowerCase();
         const nameHay = (String(it.name || '') + ' ' + String(it.tag || '')).toLocaleLowerCase();
-        const nameMatch = terms.every(t => nameHay.includes(t));
-        const pathMatch = terms.every(t => fullPath.includes(t));
+        const nameMatch = hasTerms ? terms.every(t => nameHay.includes(t)) : true;
+        const pathMatch = hasTerms ? terms.every(t => fullPath.includes(t)) : true;
         let hay = fullPath, rawHay = rawPath, snippet = '', contentMatch = false;
         const file = path.join(BLOBS, safe(it.id));
         // 只有名称和路径都没有全量命中时才读正文；路径命中文件夹不再把所有子文件正文读一遍。
-        if (!nameMatch && !pathMatch && it.kind !== 'folder' && fs.existsSync(file) &&
+        if (hasTerms && !nameMatch && !pathMatch && it.kind !== 'folder' && fs.existsSync(file) &&
             (/(text|json|xml|javascript|csv|markdown)/i.test(it.mime || '') || /\.(txt|md|csv|json|js|ts|css|html|xml|svg|ya?ml|log|ini|sql|py|java|sh)$/i.test(it.name))){
           try{
             const n = Math.min(fs.statSync(file).size, TEXT_PREVIEW_MAX);
@@ -3208,8 +3250,14 @@ async function handleRequest(req, res) {
         if (!nameMatch && !pathMatch && !contentMatch) continue;
         const match = nameMatch ? 'name' : (pathMatch ? 'path' : 'content');
         if (match === 'content'){
-          const idx = hay.indexOf(terms[0]);
-          if (idx >= 0 && idx >= fullPath.length){
+          /* 多词查询时，首词可能只在路径里；必须在正文区间找最早出现的关键词，
+             否则会出现 match=content 却没有摘要的“内容命中”空结果。 */
+          let idx = -1;
+          for (const t of terms){
+            const at = hay.indexOf(t, fullPath.length);
+            if (at >= 0 && (idx < 0 || at < idx)) idx = at;
+          }
+          if (idx >= 0){
             let start = Math.max(fullPath.length, idx - 80);
             let end = Math.min(rawHay.length, idx + 180);
             // 切在词/标点边界，避免摘要从半个单词开始。

@@ -138,7 +138,7 @@ stop_systemd(){
 print_info(){
   local token="$1"
   cat > "$INFO" <<EOF
-云枢网盘 v1.0.0 双版本部署信息
+云枢网盘 v1.0.1 双版本部署信息
 生成时间：$(date '+%Y-%m-%d %H:%M:%S %z')
 账户空间版：http://127.0.0.1:${ACCOUNT_PORT}/
 公共投递版：http://127.0.0.1:${PUBLIC_PORT}/
@@ -151,7 +151,7 @@ print_info(){
 EOF
   chmod 600 "$INFO"
   echo
-  echo "云枢网盘 v1.0.0 · 已就绪"
+  echo "云枢网盘 v1.0.1 · 已就绪"
   echo "账户空间版：http://127.0.0.1:${ACCOUNT_PORT}/"
   echo "公共投递版：http://127.0.0.1:${PUBLIC_PORT}/"
   echo "管理员账号：admin"

@@ -125,7 +125,7 @@ start_all(){
 
   command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
   cat > "$INFO" <<INFO
-云枢网盘 v1.0.0 · Android / Termux 部署信息
+云枢网盘 v1.0.1 · Android / Termux 部署信息
 账户空间版：http://127.0.0.1:${ACCOUNT_PORT}/
 公共投递版：http://127.0.0.1:${PUBLIC_PORT}/
 管理员账号：admin
@@ -136,7 +136,7 @@ start_all(){
 INFO
   chmod 600 "$INFO"
 
-  say "云枢网盘 v1.0.0 · 手机端已就绪"
+  say "云枢网盘 v1.0.1 · 手机端已就绪"
   say "账户空间版：http://127.0.0.1:${ACCOUNT_PORT}/"
   say "公共投递版：http://127.0.0.1:${PUBLIC_PORT}/"
   say "管理员账号：admin"
