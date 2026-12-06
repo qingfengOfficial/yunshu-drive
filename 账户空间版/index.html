@@ -2955,7 +2955,7 @@ function syncHash(push){
 }
 function readHash(){
   const seg = decodeURIComponent(location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
-  state.view = ['files','recent','star','share','trash','tag'].includes(seg[0]) ? seg[0] : 'files';
+  state.view = ['files','recent','star','share','trash','tag','photos'].includes(seg[0]) ? seg[0] : 'files';
   state.tag = state.view === 'tag' ? (seg[1] && !seg[1].startsWith('~') ? seg[1] : TAGS[0]) : null;
   state.detail = null;
   state.drawerMode = 'detail';
@@ -7457,6 +7457,8 @@ renderList = function(){
   if (thead) thead.style.display = 'none';
   host.className = 'e15-photos';
   const items = e15PhotoList();
+  const stat = $('#viewStat');
+  if (stat) stat.textContent = items.length ? `${items.length} 项` : '';
   if (!items.length){
     host.innerHTML = '<div class="e15-empty">' + emptyHTML() + '</div>';
     syncSortUI();
@@ -7640,6 +7642,11 @@ e15css.textContent = `
   .e15-zip-row.is-dir:hover{ background:none; }
   @media (max-width: 640px){ .e15-grid{ columns:2 140px } .e15-lb-name{ max-width:34vw } }`;
 document.head.appendChild(e15css);
+
+/* 启动阶段的 readHash/render 发生在 E15 之前；直接打开 #/photos 时补一次解析。 */
+try{
+  if (/^#\/photos(?:\/|$)/.test(location.hash)){ readHash(); render(); }
+}catch(e){}
 })();
 </script>
 <script>
@@ -9061,8 +9068,9 @@ document.addEventListener('click', async e => {
 
 // 搜索增强：保留本地筛选，同时把云端内容命中的文件并入结果集。
 // 关键约束：云端结果只在「我的文件」全站搜索中使用，不能覆盖收藏/分享/标签/回收站的作用域。
-let remoteIds = null, remoteQuery = '', remoteTimer = null;
+let remoteIds = null, remoteQuery = '', remoteTimer = null, remoteSeq = 0;
 let remoteMeta = new Map(), remoteTotal = 0, remoteHasMore = false, remotePending = false, remoteError = '';
+let remoteOffset = 0, remoteLoaded = 0, remoteLoadingMore = false;
 const baseVisibleItems = visibleItems;
 function e10SearchParts(q){
   try{ if (typeof e9Parse === 'function') return e9Parse(q); }catch(e){}
@@ -9074,6 +9082,11 @@ function e10RemoteAllowed(x, P){
   if (P.f.length && typeof e9Match === 'function' && !e9Match(x, { f:P.f, text:'' })) return false;
   if (state.filter !== 'all' && (x.kind === 'folder' || GROUP[x.kind] !== state.filter)) return false;
   return true;
+}
+function e10ResetRemote(){
+  remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0;
+  remoteHasMore = false; remotePending = false; remoteError = '';
+  remoteOffset = 0; remoteLoaded = 0; remoteLoadingMore = false;
 }
 visibleItems = function(){
   const q = String(state.query || '');
@@ -9087,40 +9100,56 @@ visibleItems = function(){
 };
 window.__yunshuSearchRemote = () => ({
   available: !!E10.base, ids: remoteIds, q: remoteQuery, meta: remoteMeta,
-  total: remoteTotal, hasMore: remoteHasMore, pending: remotePending, error: remoteError
+  total: remoteTotal, hasMore: remoteHasMore, pending: remotePending, error: remoteError,
+  offset: remoteOffset, loaded: remoteLoaded, loadingMore: remoteLoadingMore
 });
+async function e10LoadSearch(q, offset, append, seq){
+  try{
+    const result = await e10Fetch('/search?q=' + encodeURIComponent(q) + '&limit=100&offset=' + offset);
+    if (seq !== remoteSeq || searchBox.value.trim() !== q || state.view !== 'files') return;
+    const rows = Array.isArray(result.results) ? result.results : [];
+    if (!append){ remoteIds = new Set(); remoteMeta = new Map(); }
+    rows.forEach(x => { remoteIds.add(x.id); remoteMeta.set(x.id, x); });
+    remoteTotal = Math.max(Number(result.total) || 0, remoteIds.size);
+    remoteHasMore = !!result.hasMore;
+    remoteOffset = Number.isFinite(Number(result.offset)) ? Number(result.offset) + rows.length : offset + rows.length;
+    remoteLoaded = remoteIds.size;
+    remoteQuery = q; remotePending = false; remoteLoadingMore = false; remoteError = '';
+    renderList();
+  }catch(e){
+    if (seq !== remoteSeq) return;
+    // 首屏失败回退本地名称搜索；加载更多失败保留已有结果，按钮可重试。
+    if (!append){ e10ResetRemote(); remoteError = (e && e.message) || '内容搜索暂不可用'; }
+    else { remoteLoadingMore = false; remoteError = '更多结果加载失败：' + ((e && e.message) || '网络错误'); }
+    remotePending = false;
+    renderList();
+  }
+}
+window.__yunshuSearchMore = () => {
+  const r = window.__yunshuSearchRemote();
+  if (!r || !r.hasMore || r.pending || r.loadingMore || !r.q || state.view !== 'files') return false;
+  remoteLoadingMore = true;
+  renderList();
+  e10LoadSearch(remoteQuery, remoteOffset, true, remoteSeq);
+  return true;
+};
 const searchBox = document.querySelector('#search');
 if (searchBox){
   searchBox.addEventListener('input', () => {
     const q = searchBox.value.trim();
     clearTimeout(remoteTimer);
-    remoteError = '';
+    remoteSeq++;
+    const seq = remoteSeq;
     const P = e10SearchParts(q);
     // 收藏/分享/标签/回收站只搜当前视图；没有自由文字时只走本地语法过滤。
     if (!q || !E10.base || state.view !== 'files' || !P.text){
-      remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0; remoteHasMore = false; remotePending = false;
+      e10ResetRemote();
       renderList(); return;
     }
-    remotePending = true; remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0; remoteHasMore = false;
+    e10ResetRemote();
+    remoteQuery = q; remotePending = true;
     renderList();
-    remoteTimer = setTimeout(async () => {
-      try{
-        const result = await e10Fetch('/search?q=' + encodeURIComponent(P.text) + '&limit=100');
-        if (searchBox.value.trim() !== q || state.view !== 'files') return;
-        const rows = Array.isArray(result.results) ? result.results : [];
-        remoteIds = new Set(rows.map(x => x.id));
-        remoteMeta = new Map(rows.map(x => [x.id, x]));
-        remoteTotal = Number(result.total) || rows.length;
-        remoteHasMore = !!result.hasMore;
-        remoteQuery = q; remotePending = false; remoteError = '';
-        renderList();
-      }catch(e){
-        // 搜索端点暂时不可用时，回退到已有的本地文件名搜索，并把原因交给界面提示。
-        remoteIds = null; remoteQuery = ''; remoteMeta = new Map(); remoteTotal = 0; remoteHasMore = false;
-        remotePending = false; remoteError = (e && e.message) || '内容搜索暂不可用';
-        renderList();
-      }
-    }, 300);
+    remoteTimer = setTimeout(() => e10LoadSearch(q, 0, false, seq), 300);
   });
 }
 })();
@@ -9128,10 +9157,11 @@ if (searchBox){
 
 <script>
 /* ============================================================
-   E45 · 搜索 2.0：作用域、内容命中解释、范围提示与可恢复搜索
+   E45 · 搜索 3.0：作用域、内容命中解释、路径折叠与分页加载
    — 在 E7/E9/E10 之后收口，不再让云端结果越过当前视图
-   — 结果行显示内容摘要或“路径命中”标识
+   — 结果行显示内容摘要或“路径命中”标识；路径命中可折叠
    — 搜索范围、占位符、空态、统计和 URL 同步
+   — 服务端 offset/limit 分页，加载更多不重排已有结果
    ============================================================ */
 (function(){
 'use strict';
@@ -9139,6 +9169,7 @@ const input = document.querySelector('#search');
 const wrap = document.querySelector('.search');
 const toolbar = document.querySelector('#toolbar');
 if (!input || !wrap || !toolbar) return;
+let e45HidePath = false;
 
 /* 轻量样式：保持档案馆刊头的气味，不引入新的视觉语言 */
 (function(){
@@ -9159,6 +9190,15 @@ if (!input || !wrap || !toolbar) return;
   .search-summary .ss-count{flex:none; font-family:var(--font-display); font-size:var(--fs-md); color:var(--seal-deep)}
   .search-summary .ss-state{min-width:0; font-size:var(--fs-xs); color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .search-summary .ss-hint{margin-left:auto; flex:none; font-size:.625rem; color:var(--ink-3); white-space:nowrap; opacity:.84}
+  .search-summary .ss-more,.search-summary .ss-toggle{
+    flex:none; display:inline-flex; align-items:center; gap:.25rem; padding:.22rem .5rem;
+    border:1px solid color-mix(in oklch,var(--seal) 24%,var(--rule-2)); border-radius:999px;
+    background:var(--paper-2); color:var(--seal-deep); font:500 var(--fs-xs) var(--font-ui);
+    cursor:pointer; white-space:nowrap;
+  }
+  .search-summary .ss-more:hover,.search-summary .ss-toggle:hover{background:var(--seal-wash)}
+  .search-summary .ss-more[disabled]{opacity:.55; cursor:wait}
+  .search-summary .ss-more[hidden],.search-summary .ss-toggle[hidden]{display:none!important}
   .search-summary .ss-clear{
     flex:none; display:inline-flex; align-items:center; gap:.25rem; padding:.25rem .5rem;
     border-radius:999px; color:var(--ink-2); font-size:var(--fs-xs);
@@ -9210,15 +9250,29 @@ function e45Remote(){
   catch(e){ return null; }
 }
 function e45Cloud(){ const r = e45Remote(); return !!(r && r.available); }
-function e45Items(){
+function e45Filter(items){
+  if (state.view !== 'files' || !e45HidePath) return items;
+  const remote = e45Remote();
+  const meta = remote && remote.meta instanceof Map ? remote.meta : null;
+  if (!meta) return items;
+  return items.filter(x => {
+    const m = meta.get(x.id);
+    return !m || m.match !== 'path';
+  });
+}
+const e45VisibleBase = visibleItems;
+function e45BaseItems(){
   if (state.view === 'photos'){
     const q = String(state.query || '').toLowerCase();
     return DB.filter(x => (x.kind === 'image' || x.kind === 'video') && !x.trashed &&
       (!q || x.name.toLowerCase().includes(q)))
       .sort((a, b) => new Date(b.modified) - new Date(a.modified));
   }
-  return visibleItems();
+  return e45VisibleBase();
 }
+function e45Items(){ return e45Filter(e45BaseItems()); }
+/* 路径命中折叠必须作用于实际列表，而不只是摘要条计数。 */
+visibleItems = function(){ return e45Filter(e45VisibleBase()); };
 function e45Hit(item){
   if (!state.query || state.view !== 'files') return null;
   const r = e45Remote();
@@ -9238,26 +9292,40 @@ function e45Update(){
   input.setAttribute('aria-label', state.view === 'files' ? '搜索全部文件' : `在${scope}中搜索`);
   wrap.classList.toggle('has-q', !!input.value);
   document.body.classList.toggle('is-searching', !!q);
-  if (!q){ summary.hidden = true; return; }
-  const items = e45Items();
+  if (!q){ e45HidePath = false; summary.hidden = true; return; }
+  const baseItems = e45BaseItems();
+  const items = e45Filter(baseItems);
   const remote = e45Remote();
   const meta = remote && remote.meta instanceof Map ? remote.meta : new Map();
-  const contentHits = items.filter(x => meta.get(x.id) && meta.get(x.id).snippet).length;
-  const pathHits = items.filter(x => meta.get(x.id) && meta.get(x.id).match === 'path').length;
+  const contentHits = baseItems.filter(x => meta.get(x.id) && meta.get(x.id).snippet).length;
+  const pathHits = baseItems.filter(x => meta.get(x.id) && meta.get(x.id).match === 'path').length;
+  const hasMore = !!(remote && remote.hasMore);
+  const loadingMore = !!(remote && remote.loadingMore);
+  const loaded = remote && Number(remote.loaded) ? Number(remote.loaded) : 0;
+  const total = remote && Number(remote.total) ? Number(remote.total) : items.length;
+  const needsMore = hasMore && items.length < total;
   summary.hidden = false;
   ssScope.innerHTML = `在<b>${esc(scope)}</b>中搜索`;
-  ssCount.textContent = `${items.length} 项${remote && remote.hasMore ? '+' : ''}`;
+  ssCount.textContent = `${items.length} 项${needsMore ? '+' : ''}`;
   if (remote && remote.pending) ssState.textContent = '已列出本地结果 · 正在检索文件内容…';
-  else if (remote && remote.error) ssState.textContent = '内容检索暂不可用 · 当前仅显示名称 / 标签结果';
+  else if (remote && remote.error) ssState.textContent = remote.error;
   else if (state.view !== 'files') ssState.textContent = '当前视图内 · 名称 / 标签匹配';
   else if (cloud) ssState.textContent = contentHits ? `内容命中 ${contentHits} 项` : (pathHits ? `路径命中 ${pathHits} 项` : '名称 / 标签匹配');
   else ssState.textContent = '本地检索 · 名称 / 标签';
-  if (remote && remote.hasMore && !remote.pending) ssState.textContent += ' · 仅显示前 100 项';
+  if (needsMore && !remote.pending) ssState.textContent += ` · 已显示 ${loaded} / 共 ${total} 项`;
+  ssMore.hidden = !(state.view === 'files' && (needsMore || loadingMore));
+  ssMore.disabled = loadingMore;
+  ssMore.textContent = loadingMore ? '加载中…' : '加载更多';
+  ssPathToggle.hidden = !(state.view === 'files' && pathHits > 0 && !remote?.pending);
+  ssPathToggle.textContent = e45HidePath ? `显示路径命中 (${pathHits})` : `隐藏路径命中 (${pathHits})`;
   ssHint.textContent = cloud ? '内容检索覆盖文本文件前 512 KB' : '支持 type:图片 · tag:设计 · size:>10mb';
   const stat = document.querySelector('#viewStat');
   if (stat){
     const prefix = state.view === 'files' ? '全部文件中' : `${scope}中`;
-    stat.textContent = `${prefix}找到 ${items.length} 项` + (remote && remote.pending ? ' · 检索中…' : '');
+    let text = `${prefix}找到 ${items.length} 项`;
+    if (state.view === 'files' && total > items.length) text += ` · 共 ${total} 项`;
+    if (remote && (remote.pending || loadingMore)) text += ' · 检索中…';
+    stat.textContent = text;
   }
 }
 function e45SyncUrl(){
@@ -9273,6 +9341,7 @@ function e45SyncUrl(){
 function e45SetQuery(value, render){
   input.value = value;
   state.query = String(value || '').trim();
+  if (!state.query) e45HidePath = false;
   if (render !== false) renderList();
   e45Update();
   e45SyncUrl();
@@ -9289,13 +9358,19 @@ summary.innerHTML = `
   <span class="ss-count" id="ssCount"></span>
   <span class="ss-state" id="ssState"></span>
   <span class="ss-hint" id="ssHint"></span>
+  <button type="button" class="ss-toggle" id="ssPathToggle" hidden></button>
+  <button type="button" class="ss-more" id="ssMore" hidden>加载更多</button>
   <button type="button" class="ss-clear" id="ssClear" aria-label="清除搜索">${icon('i-close')}清除</button>`;
 toolbar.appendChild(summary);
 const ssScope = summary.querySelector('#ssScope');
 const ssCount = summary.querySelector('#ssCount');
 const ssState = summary.querySelector('#ssState');
 const ssHint = summary.querySelector('#ssHint');
+const ssMore = summary.querySelector('#ssMore');
+const ssPathToggle = summary.querySelector('#ssPathToggle');
 summary.querySelector('#ssClear').addEventListener('click', () => { e45SetQuery(''); input.focus(); });
+ssMore.addEventListener('click', () => { if (window.__yunshuSearchMore && window.__yunshuSearchMore()) e45Update(); });
+ssPathToggle.addEventListener('click', () => { e45HidePath = !e45HidePath; renderList(); e45Update(); });
 
 /* 搜索结果行：内容命中显示摘要；仅路径命中显示来源标识 */
 const _rowHTML45 = rowHTML;
